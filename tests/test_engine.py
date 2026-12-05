@@ -65,10 +65,19 @@ def _ts(s: str) -> pd.Timestamp:
     return pd.Timestamp(s)
 
 
-def _trade_for(engine_df, entry_date, rollover=True, excluded=frozenset({"Fri→Mon"})):
+def _trade_for(engine_df, entry_date, rollover=True, excluded=frozenset({"Fri→Mon"}), expiry_weekday=None):
     local = replace(cfg, ladder_rollover=rollover, excluded_pairs=excluded)
+    if expiry_weekday is not None:
+        local = replace(local, expiry_weekday=expiry_weekday)
     trades = run_backtest(engine_df, _table(engine_df, excluded=excluded), local)
     return next(t for t in trades if t.entry_date == _ts(entry_date))
+
+
+# NOTE: the three hand-checked tests below pin expiry_weekday="Thursday".
+# Their expected premiums, dates and days-held were computed against
+# Thursday expiries. The engine mechanics are weekday-independent; the
+# app default is Tuesday (see Config) — these tests keep Thursday only
+# so their hand-checked numbers stay valid.
 
 
 # ---------- signals ----------
@@ -103,7 +112,7 @@ def test_trade_count_and_entry_pricing_match_bs(engine_df):
 
 
 def test_stop_trade_hand_checked(engine_df):
-    t = _trade_for(engine_df, "2026-08-10")
+    t = _trade_for(engine_df, "2026-08-10", expiry_weekday="Thursday")
     assert t.pair == "Mon→Tue"
     assert t.side == "CE"
     assert t.exit_reason == "stop_5"
@@ -117,7 +126,7 @@ def test_stop_trade_hand_checked(engine_df):
 
 
 def test_trailing_floor_holds_rally_to_expiry(engine_df):
-    t = _trade_for(engine_df, "2026-08-14", rollover=False, excluded=frozenset())
+    t = _trade_for(engine_df, "2026-08-14", rollover=False, excluded=frozenset(), expiry_weekday="Thursday")
     assert t.pair == "Fri→Mon"
     assert t.side == "CE"
     assert t.exit_reason == "expiry"
@@ -127,7 +136,7 @@ def test_trailing_floor_holds_rally_to_expiry(engine_df):
 
 
 def test_expiry_exit_at_intrinsic(engine_df):
-    t = _trade_for(engine_df, "2026-08-12", rollover=False)
+    t = _trade_for(engine_df, "2026-08-12", rollover=False, expiry_weekday="Thursday")
     assert t.pair == "Wed→Thu"
     assert t.side == "PE"
     assert t.exit_reason == "expiry"
