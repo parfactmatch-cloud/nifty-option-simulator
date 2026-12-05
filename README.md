@@ -36,7 +36,7 @@ For each weekday pair (Mon→Tue, Tue→Wed, Wed→Thu, Thu→Fri):
 Two notable configuration levers:
 
 - `ladder_rollover` (default `False`) re‑enters a fresh ATM weekly option when a trade reaches expiry without hitting a ladder condition. On the current sample this is loss‑making (full‑sample −₹329.7k vs. −₹75.5k without), because rolled‑in ATM premium mostly theta‑decays into the −5% stop.
-- `excluded_pairs` (default `{"Fri→Mon"}`) removes weekday pairs from the tradeable universe. Fri→Mon is excluded because weekend theta made it consistently loss‑making (−₹202k over the sample).
+- `excluded_pairs` (default `{"Tue→Thu", "Wed→Thu", "Wed→Fri", "Thu→Mon", "Fri→Mon", "Fri→Tue"}`) removes weekday pairs from the tradeable universe. Fri→Mon is excluded because weekend theta made it consistently loss‑making (−₹202k over the sample).
 
 ---
 
@@ -52,7 +52,7 @@ python -m pip install -e .
 python -m nifty_gap.data.refresh
 
 # 3. Run the full pipeline
-python -m nifty_gap
+python -m nifty_gap.web.snapshot
 
 # 4. Results appear in output/
 ```
@@ -114,7 +114,8 @@ Key parameters live in [`nifty_gap/config.py`](nifty_gap/config.py). All are ind
 | `ladder_stop_pcts` | `(−3%, −5%)` | Cascading loss stops on premium % move |
 | `ladder_floor_pcts` | `(+5%, +10%, +15%)` | Trailing profit floors |
 | `ladder_rollover` | `False` | Roll into a fresh ATM option at expiry if no ladder condition hit |
-| `excluded_pairs` | `{"Fri→Mon"}` | Weekday pairs removed from the tradeable universe |
+| `excluded_pairs` | `{"Tue→Thu", "Wed→Thu", "Wed→Fri", "Thu→Mon", "Fri→Mon", "Fri→Tue"}` | Weekday pairs removed from the tradeable universe |
+| `expiry_weekday` | `"Tuesday"` | NSE weekly expiry day (Tue since Sep 2025) |
 
 ---
 
