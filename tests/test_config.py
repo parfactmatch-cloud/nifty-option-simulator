@@ -9,7 +9,7 @@ def test_defaults():
     cfg = Config()
     assert cfg.iv_flat == 0.125
     assert cfg.rate_default == 0.065
-    assert cfg.expiry_weekday == "Thursday"
+    assert cfg.expiry_weekday == "Tuesday"
     assert cfg.strike_interval == 50
     assert cfg.lot_size == 75
     assert cfg.min_pair_sample == 5
