@@ -13,7 +13,10 @@ class Config:
     iv_flat: float = 0.125
     rate_source: str = "config"
     rate_default: float = 0.065
-    expiry_weekday: str = "Thursday"
+    # NSE weekly options expire on Tuesdays since 1 Sep 2025
+    # (previously Thursdays). Pricing to the wrong day silently
+    # misprices ~15 of every 16 sample months.
+    expiry_weekday: str = "Tuesday"
     strike_interval: int = 50
     strike_tie_rule: str = "half-up"
     lot_size: int = 75
